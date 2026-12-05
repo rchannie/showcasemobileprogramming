@@ -358,6 +358,8 @@ window.PROYEK = [
     tautan: {
       apk: "https://drive.google.com/file/d/1n-v4_i81-hq_8nMPYJLhzAnosao-S-ZG/view",
       github: "https://github.com/rchannie/sqlidik",
+      demo: "https://www.figma.com/design/CLFBOcMFX4ANTKQICzJ7yW/SQLidik-Grand-Design?node-id=0-1",
+      labelDemo: "Desain Figma",
       video: "https://youtu.be/GdippHEfcds"
     }
   },
