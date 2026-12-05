@@ -47,36 +47,61 @@
     var alur = Array.isArray(p.alurPenggunaan)
       ? p.alurPenggunaan.map(teks).filter(Boolean)
       : teks(p.alurPenggunaan);
+    var jenjang = teks(p.jenjang).toUpperCase();
+    // "SMA/SMK" atau "SMA, SMK" dipecah supaya proyek muncul di kedua filter.
+    var daftarJenjang = jenjang.split(/\s*[\/,]\s*/).filter(Boolean);
+    var tentang = Array.isArray(p.deskripsiLengkap)
+      ? p.deskripsiLengkap.map(teks).filter(Boolean)
+      : (teks(p.deskripsiLengkap) ? [teks(p.deskripsiLengkap)] : []);
+    // tangkapanLayar: daftar keterangan (teks) atau objek { gambar, keterangan }.
+    // File bawaan: Kxx_ss01.webp, Kxx_ss02.webp, dan seterusnya.
+    var layar = (p.tangkapanLayar || []).map(function (s, i) {
+      if (typeof s === 'string') s = { keterangan: s };
+      s = s || {};
+      return {
+        keterangan: teks(s.keterangan),
+        gambar: teks(s.gambar) || dasar + kode + '_ss' + dua(i + 1) + '.webp'
+      };
+    });
     return {
       kelompok: n,
       kode: kode,
       id: kode.toLowerCase(),
       dasar: dasar,
       nama: teks(p.nama),
-      jenjang: teks(p.jenjang).toUpperCase(),
+      tim: teks(p.tim),
+      jenjang: jenjang,
+      daftarJenjang: daftarJenjang,
       versi: teks(p.versi),
       deskripsi: teks(p.deskripsiSingkat),
+      tentang: tentang,
+      target: teks(p.targetPengguna),
       masalah: teks(p.masalahBelajar),
       tujuan: teks(p.tujuanPembelajaran),
       alur: alur,
+      layar: layar,
       fitur: (p.fitur || []).map(function (f, i) {
         f = f || {};
         return {
           nama: teks(f.nama),
           penjelasan: teks(f.penjelasan),
-          gambar: teks(f.gambar) || dasar + kode + '_ss' + dua(i + 1) + '.png'
+          gambar: teks(f.gambar) || dasar + kode + '_ss' + dua(i + 1) + '.webp'
         };
       }),
       anggota: (p.anggota || []).filter(function (a) { return a && teks(a.nama); })
         .map(function (a) { return { nama: teks(a.nama), peran: teks(a.peran) }; }),
       teknologi: teks(p.teknologi),
+      platform: teks(p.platform),
       kebutuhan: teks(p.kebutuhanPerangkat),
       instalasi: teks(p.caraInstalasi),
       kontak: teks(p.kontak),
-      logo: teks(p.logo) || dasar + kode + '_logo.png',
+      logo: teks(p.logo) || dasar + kode + '_logo.webp',
+      foto: p.foto === false ? '' : (teks(p.foto) || dasar + kode + '_foto.webp'),
       apk: teks(t.apk),
       github: teks(t.github),
       video: teks(t.video),
+      demo: teks(t.demo),
+      labelDemo: teks(t.labelDemo) || 'Versi web',
       berkas: [
         { label: 'Slide', url: teks(t.slide), bawaan: dasar + kode + '_Slide.pdf' },
         { label: 'SKPL', url: teks(t.skpl), bawaan: dasar + kode + '_SKPL.pdf' },
@@ -105,6 +130,16 @@
 
   function ph(isiTeks) { return '<span class="ph">' + esc(isiTeks) + '</span>'; }
 
+  function tagJenjang(p) {
+    return p.daftarJenjang.map(function (j) { return '<span class="tag">' + esc(j) + '</span>'; }).join('');
+  }
+
+  function layarPertama(p) {
+    if (p.layar.length) return p.layar[0].gambar;
+    if (p.fitur.length) return p.fitur[0].gambar;
+    return p.dasar + p.kode + '_ss01.webp';
+  }
+
   function namaAplikasi(p) {
     if (p.nama) return esc(p.nama);
     return TANDAI ? ph('Nama aplikasi belum diisi') : 'Kelompok ' + p.kelompok;
@@ -125,7 +160,7 @@
   /* ---------- Kartu ---------- */
 
   function kartu(p) {
-    var layar = p.fitur.length ? p.fitur[0].gambar : p.dasar + p.kode + '_ss01.png';
+    var layar = layarPertama(p);
     var desk = p.deskripsi ? esc(p.deskripsi) : (TANDAI ? ph('Deskripsi singkat belum diisi') : '');
     return '' +
       '<button type="button" class="card" data-buka="' + p.id + '">' +
@@ -134,7 +169,7 @@
         '</span></span></span>' +
         '<span class="card__body">' +
           '<span class="meta"><span class="meta__group">Kelompok ' + p.kelompok + '</span>' +
-            (p.jenjang ? '<span class="tag">' + esc(p.jenjang) + '</span>' : '') + '</span>' +
+            tagJenjang(p) + '</span>' +
           '<span class="card__name">' + namaAplikasi(p) + '</span>' +
           (desk ? '<span class="card__desc">' + desk + '</span>' : '') +
           '<span class="card__more">Lihat detail ' + IKON.panah + '</span>' +
@@ -155,6 +190,9 @@
       out.push('<a class="btn" href="' + esc(p.github) + '" target="_blank" rel="noopener">GitHub</a>');
     } else if (TANDAI) {
       out.push('<span class="btn is-disabled" aria-disabled="true">GitHub</span>');
+    }
+    if (p.demo) {
+      out.push('<a class="btn" href="' + esc(p.demo) + '" target="_blank" rel="noopener">' + esc(p.labelDemo) + '</a>');
     }
     p.berkas.forEach(function (b) {
       if (b.url) {
@@ -195,11 +233,21 @@
   }
 
   function tangkapanLayar(p) {
+    if (p.layar.length) {
+      return '<div class="shots">' + p.layar.map(function (s, i) {
+        var nomor = p.kode + '_ss' + dua(i + 1);
+        return '<figure class="shot"><div class="shot__phone"><div class="shot__screen">' +
+          gambar(s.gambar, nomor, 'Tangkapan layar ' + (s.keterangan || 'aplikasi ' + (i + 1))) +
+          '</div></div>' +
+          (s.keterangan ? '<figcaption><span class="shot__title">' + esc(s.keterangan) + '</span></figcaption>' : '') +
+          '</figure>';
+      }).join('') + '</div>';
+    }
     var daftar = p.fitur;
     if (!daftar.length) {
       if (!TANDAI) return '';
       daftar = [1, 2, 3].map(function (i) {
-        return { nama: '', penjelasan: '', gambar: p.dasar + p.kode + '_ss' + dua(i) + '.png' };
+        return { nama: '', penjelasan: '', gambar: p.dasar + p.kode + '_ss' + dua(i) + '.webp' };
       });
     }
     return '<div class="shots">' + daftar.map(function (f, i) {
@@ -218,6 +266,29 @@
     if (!nilai && !TANDAI) return '';
     return '<div class="block"><h4>' + judul + '</h4>' +
       (nilai ? '<p>' + esc(nilai) + '</p>' : '<p class="ph">Belum diisi</p>') + '</div>';
+  }
+
+  function blokTentang(p) {
+    if (!p.tentang.length) return '';
+    return '<div class="block"><h4>Tentang aplikasi</h4><div class="prose">' +
+      p.tentang.map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('') + '</div></div>';
+  }
+
+  // Daftar fitur ditampilkan sebagai teks kalau tangkapan layar punya keterangan sendiri.
+  function blokFitur(p) {
+    if (!p.layar.length || !p.fitur.length) return '';
+    return '<div class="block"><h4>Fitur utama</h4><ul class="rows">' + p.fitur.map(function (f) {
+      return '<li><span class="rows__main">' + esc(f.nama) + '</span>' +
+        (f.penjelasan ? '<span class="rows__sub">' + esc(f.penjelasan) + '</span>' : '') + '</li>';
+    }).join('') + '</ul></div>';
+  }
+
+  function blokFoto(p) {
+    if (!p.foto) return '';
+    var keterangan = (p.tim ? p.tim + ', ' : '') + 'Kelompok ' + p.kelompok;
+    return '<figure class="team-photo">' +
+      '<img src="' + esc(p.foto) + '" alt="Foto ' + esc(keterangan) + '" loading="lazy" data-sembunyi>' +
+      '<figcaption>' + esc(keterangan) + '</figcaption></figure>';
   }
 
   function blokAlur(p) {
@@ -243,10 +314,11 @@
   function blokInfo(p) {
     var baris = [
       ['Teknologi', p.teknologi],
+      ['Platform', p.platform],
       ['Kebutuhan perangkat', p.kebutuhan],
       ['Cara instalasi', p.instalasi],
       ['Kontak', p.kontak]
-    ].filter(function (r) { return r[1] || TANDAI; });
+    ].filter(function (r) { return r[1] || (TANDAI && r[0] !== 'Platform'); });
     if (!baris.length) return '';
     return '<div class="block"><h4>Informasi tambahan</h4><dl class="rows">' + baris.map(function (r) {
       return '<div><dt>' + r[0] + '</dt>' + (r[1] ? '<dd>' + tautkan(r[1]) + '</dd>' : '<dd class="ph">Belum diisi</dd>') + '</div>';
@@ -264,7 +336,7 @@
             '<span class="project__logo">' + gambar(p.logo, 'Logo', 'Logo ' + (p.nama || 'Kelompok ' + p.kelompok)) + '</span>' +
             '<div class="project__titles">' +
               '<div class="meta"><span class="meta__group">Kelompok ' + p.kelompok + '</span>' +
-                (p.jenjang ? '<span class="tag">' + esc(p.jenjang) + '</span>' : '') +
+                tagJenjang(p) +
                 (p.versi ? '<span class="meta__version">Versi ' + esc(p.versi) + '</span>' : '') +
               '</div>' +
               '<h3 class="project__name" id="' + idJudul + '">' + namaAplikasi(p) + '</h3>' +
@@ -274,11 +346,14 @@
           '<div class="project__actions">' + tombolTautan(p) + '</div>' +
         '</div>' +
         '<div class="project__body">' +
-          '<div class="project__col">' + video(p) + tangkapanLayar(p) + '</div>' +
+          '<div class="project__col">' + video(p) + tangkapanLayar(p) + blokFoto(p) + '</div>' +
           '<div class="project__col">' +
-            blok('Masalah belajar', p.masalah) +
-            blok('Tujuan pembelajaran', p.tujuan) +
-            blokAlur(p) +
+            blokTentang(p) +
+            (p.target ? blok('Target pengguna', p.target) : '') +
+            blokFitur(p) +
+            (p.masalah || !p.tentang.length ? blok('Masalah belajar', p.masalah) : '') +
+            (p.tujuan || !p.tentang.length ? blok('Tujuan pembelajaran', p.tujuan) : '') +
+            (p.alur.length || !p.tentang.length ? blokAlur(p) : '') +
             (anggotaInfo ? '<div class="split">' + anggotaInfo + '</div>' : '') +
           '</div>' +
         '</div>' +
@@ -292,7 +367,7 @@
         return '<li><a class="index__link" href="#' + p.id + '">' +
           '<span class="index__text"><span class="meta__group">Kelompok ' + p.kelompok + '</span>' +
           '<span class="index__name">' + namaAplikasi(p) + '</span></span>' +
-          (p.jenjang ? '<span class="tag">' + esc(p.jenjang) + '</span>' : '') +
+          (p.daftarJenjang.length ? '<span class="index__tags">' + tagJenjang(p) + '</span>' : '') +
           '</a></li>';
       }).join('') + '</ol></nav>';
   }
@@ -330,10 +405,14 @@
 
   /* ---------- Tampilkan ---------- */
 
+  function cocokJenjang(p, j) {
+    return j === 'Semua' || p.daftarJenjang.indexOf(j) !== -1;
+  }
+
   function daftarJenjang() {
     var ada = [];
     proyek.forEach(function (p) {
-      if (p.jenjang && ada.indexOf(p.jenjang) === -1) ada.push(p.jenjang);
+      p.daftarJenjang.forEach(function (j) { if (ada.indexOf(j) === -1) ada.push(j); });
     });
     ada.sort(function (a, b) {
       var ia = URUTAN_JENJANG.indexOf(a), ib = URUTAN_JENJANG.indexOf(b);
@@ -349,9 +428,7 @@
   }
 
   function tampilkan() {
-    var daftar = proyek.filter(function (p) {
-      return state.jenjang === 'Semua' || p.jenjang === state.jenjang;
-    });
+    var daftar = proyek.filter(function (p) { return cocokJenjang(p, state.jenjang); });
 
     el.jumlah.textContent = daftar.length + ' proyek ' +
       (state.jenjang === 'Semua' ? 'dari seluruh kelompok' : 'untuk jenjang ' + state.jenjang);
@@ -431,7 +508,7 @@
     var id = decodeURIComponent(location.hash.slice(1)).toLowerCase();
     var p = cariProyek(id);
     if (!p) return;
-    if (state.jenjang !== 'Semua' && p.jenjang !== state.jenjang) {
+    if (!cocokJenjang(p, state.jenjang)) {
       state.jenjang = 'Semua';
       tampilkan();
     }
@@ -466,7 +543,7 @@
   document.addEventListener('error', function (e) {
     var t = e.target;
     if (!t || t.tagName !== 'IMG') return;
-    if (t.hasAttribute('data-sembunyi')) { t.remove(); return; }
+    if (t.hasAttribute('data-sembunyi')) { (t.closest('.team-photo') || t).remove(); return; }
     if (!t.hasAttribute('data-ph')) return;
     var wadahLogo = t.closest('.project__logo');
     if (wadahLogo && !TANDAI) { wadahLogo.remove(); return; }

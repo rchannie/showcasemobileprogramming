@@ -249,6 +249,17 @@ h1, h2, h3, h4, p, figure, dl, dd { margin: 0; }
 .rows__sub { font-size: 14px; color: var(--ink-2); }
 .rows dt { font-size: 14px; color: var(--ink-2); }
 .rows dd { font-size: 15.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.rows__sub { line-height: 1.45; }
+.prose { display: flex; flex-direction: column; gap: 10px; }
+.shot figcaption .shot__title { font-size: 14px; font-weight: 600; line-height: 1.35; }
+
+.team-photo { display: flex; flex-direction: column; gap: 8px; }
+.team-photo img {
+  display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain;
+  background: var(--panel); border-radius: var(--radius);
+}
+.team-photo figcaption { font-size: 14px; color: var(--ink-2); }
+.index__tags { display: flex; gap: 6px; flex: none; }
 
 /* Panel detail */
 .detail-dialog {

@@ -18,9 +18,11 @@ assets/proyek/K01 ... K09  aset tiap kelompok (logo, tangkapan layar, PDF)
 Buka `data/proyek.js`.
 
 - `SITUS` berisi judul, nama kelas, prodi, dan dosen.
-- `PROYEK` berisi satu blok per kelompok. Contoh yang sudah terisi ada di Kelompok 7 (SQLidik), dan contoh semua kolom ada di bagian bawah file.
+- `PROYEK` berisi satu blok per kelompok: nama tim, nama aplikasi, jenjang, deskripsi singkat, `deskripsiLengkap` (beberapa paragraf), target pengguna, fitur, keterangan `tangkapanLayar`, anggota, teknologi, platform, dan `tautan`.
+- `jenjang` boleh lebih dari satu, misalnya `"SMA/SMK"`. Proyek tersebut muncul di filter SMA dan SMK.
+- `tautan` berisi `apk`, `github`, `video` (YouTube atau file Google Drive), dan `demo` (situs web atau Figma, labelnya diatur lewat `labelDemo`). Kalau PDF disimpan di luar repository, isi `slide`, `skpl`, atau `panduan` dengan tautannya.
 - Kolom yang belum ada boleh dibiarkan kosong.
-- Selama data belum lengkap, `tandaiKolomKosong: true` membuat kolom kosong ditandai "Belum diisi". Ganti ke `false` sebelum website dibagikan supaya kolom kosong disembunyikan.
+- `tandaiKolomKosong: true` membuat kolom kosong ditandai "Belum diisi" (berguna selama pengisian data). Saat ini nilainya `false`, jadi kolom kosong disembunyikan.
 - Tambah atau hapus blok kelompok sesuai jumlah kelompok di kelas, lalu buat foldernya di `assets/proyek/`.
 
 ## Menaruh aset
@@ -29,16 +31,18 @@ Simpan file di `assets/proyek/Kxx/` (xx = nomor kelompok dua digit) dengan nama 
 
 | Aset | Nama file |
 | --- | --- |
-| Logo aplikasi | `Kxx_logo.png` |
-| Tangkapan layar fitur ke-1, ke-2, dst. | `Kxx_ss01.png`, `Kxx_ss02.png`, ... (urutan sama dengan daftar `fitur`) |
+| Logo aplikasi | `Kxx_logo.webp` |
+| Foto kelompok | `Kxx_foto.webp` |
+| Tangkapan layar ke-1, ke-2, dst. | `Kxx_ss01.webp`, `Kxx_ss02.webp`, ... (urutan sama dengan daftar `tangkapanLayar`) |
 | Slide presentasi | `Kxx_Slide.pdf` |
 | SKPL | `Kxx_SKPL.pdf` |
 | Panduan pengguna | `Kxx_PanduanPengguna.pdf` |
 
-- Gambar yang belum ada otomatis diganti kotak placeholder.
+- Semua gambar memakai WebP supaya ringan: tangkapan layar lebar 720 px, logo 512 px, foto maksimal 1600 px.
 - Tombol Slide, SKPL, dan Panduan Pengguna baru muncul kalau file PDF-nya sudah ada di folder.
-- Nama file peka huruf besar dan kecil di Vercel: `K07_logo.png` tidak sama dengan `k07_Logo.PNG`.
-- Kalau gambar berformat lain (misalnya .jpg), tulis path-nya langsung di `proyek.js`, misalnya `logo: "assets/proyek/K07/logo.jpg"`, atau `gambar: "..."` di dalam `fitur`.
+- Foto kelompok yang tidak ada otomatis disembunyikan.
+- Nama file peka huruf besar dan kecil di Vercel: `K07_logo.webp` tidak sama dengan `k07_Logo.WEBP`.
+- Kalau gambar berformat atau bernama lain, tulis path-nya langsung di `proyek.js`, misalnya `logo: "assets/proyek/K07/logo.png"`, atau `{ gambar: "...", keterangan: "..." }` di dalam `tangkapanLayar`.
 
 APK sebaiknya tidak disimpan di repository karena ukurannya besar (GitHub menolak file di atas 100 MB). Unggah ke Google Drive atau GitHub Releases, lalu tulis tautannya di `tautan.apk`. Video demo cukup tautan YouTube atau Google Drive di `tautan.video`.
 
@@ -66,4 +70,4 @@ Alternatif tanpa GitHub: jalankan `npx vercel` di folder ini.
 - Tombol Tampilan: **Kartu** (ringkas, klik kartu untuk membuka panel detail) dan **Lengkap** (semua kelompok tampil berurutan). Pilihan terakhir pengunjung diingat di browser.
 - Saring berdasarkan jenjang (SD, SMP, SMA, SMK), otomatis mengikuti jenjang yang ada di data.
 - Tautan langsung ke satu proyek, misalnya `https://alamat-website/#k07`. Tampilan bisa dipaksa lewat `?tampilan=lengkap`.
-- Video YouTube baru dimuat setelah tombol putar diklik supaya halaman tetap ringan.
+- Video YouTube dan Google Drive baru dimuat setelah tombol putar diklik supaya halaman tetap ringan.
