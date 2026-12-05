@@ -450,7 +450,7 @@ window.PROYEK = [
     tautan: {
       apk: "https://drive.google.com/file/d/1ermFruvqiwjJO62zMCuz4ydxV6cDKOOQ/view",
       github: "https://github.com/najmiw019/network-adventure-mopro",
-      video: "https://drive.google.com/file/d/1VWAMSfsHRVf_DKDr1wqBqZ8qtukn0C7e/view"
+      video: "https://youtu.be/V_nSNyos-ss"
     }
   }
 ];
