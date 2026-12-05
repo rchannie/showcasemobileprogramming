@@ -45,6 +45,9 @@
         <div class="colophon__row"><dt>Dosen Pengampu</dt><dd class="strong" data-isi="dosen">Erlangga, S.Kom., M.T.</dd></div>
       </dl>
     </div>
+    <div class="container">
+      <nav class="shelf" id="rak" aria-label="Buka aplikasi kelompok"></nav>
+    </div>
   </section>
 
   <main id="proyek" class="projects">
@@ -103,6 +106,26 @@
       </button>
     </div>
     <div id="detail-isi"></div>
+  </dialog>
+
+  <dialog id="penampil" class="viewer" aria-label="Tangkapan layar">
+    <div class="viewer__figure">
+      <img id="penampil-gambar" alt="">
+    </div>
+    <p id="penampil-teks" class="viewer__caption"></p>
+    <div class="viewer__bar">
+      <button type="button" class="btn btn--light" data-geser="-1" aria-label="Tangkapan layar sebelumnya">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
+      </button>
+      <span id="penampil-urutan" class="viewer__count"></span>
+      <button type="button" class="btn btn--light" data-geser="1" aria-label="Tangkapan layar berikutnya">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+      </button>
+      <button type="button" class="btn btn--light viewer__close" data-tutup-penampil>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        Tutup
+      </button>
+    </div>
   </dialog>
 
   <noscript>

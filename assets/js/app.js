@@ -17,6 +17,11 @@
     filter: document.getElementById('filter-jenjang'),
     dialog: document.getElementById('detail'),
     dialogIsi: document.getElementById('detail-isi'),
+    rak: document.getElementById('rak'),
+    penampil: document.getElementById('penampil'),
+    penampilGambar: document.getElementById('penampil-gambar'),
+    penampilTeks: document.getElementById('penampil-teks'),
+    penampilUrutan: document.getElementById('penampil-urutan'),
     tombolTampilan: Array.prototype.slice.call(document.querySelectorAll('[data-tampilan]'))
   };
 
@@ -170,7 +175,10 @@
         '<span class="card__body">' +
           '<span class="meta"><span class="meta__group">Kelompok ' + p.kelompok + '</span>' +
             tagJenjang(p) + '</span>' +
-          '<span class="card__name">' + namaAplikasi(p) + '</span>' +
+          '<span class="card__head">' +
+            '<span class="card__logo"><img src="' + esc(p.logo) + '" alt="" loading="lazy" data-sembunyi></span>' +
+            '<span class="card__name">' + namaAplikasi(p) + '</span>' +
+          '</span>' +
           (desk ? '<span class="card__desc">' + desk + '</span>' : '') +
           '<span class="card__more">Lihat detail ' + IKON.panah + '</span>' +
         '</span>' +
@@ -236,9 +244,10 @@
     if (p.layar.length) {
       return '<div class="shots">' + p.layar.map(function (s, i) {
         var nomor = p.kode + '_ss' + dua(i + 1);
-        return '<figure class="shot"><div class="shot__phone"><div class="shot__screen">' +
-          gambar(s.gambar, nomor, 'Tangkapan layar ' + (s.keterangan || 'aplikasi ' + (i + 1))) +
-          '</div></div>' +
+        return '<figure class="shot"><button type="button" class="shot__phone" data-lihat="' + p.id + '" data-ke="' + i + '"' +
+          ' aria-label="Perbesar tangkapan layar ' + esc(s.keterangan || String(i + 1)) + '"><span class="shot__screen">' +
+          gambar(s.gambar, nomor, '') +
+          '</span></button>' +
           (s.keterangan ? '<figcaption><span class="shot__title">' + esc(s.keterangan) + '</span></figcaption>' : '') +
           '</figure>';
       }).join('') + '</div>';
@@ -538,12 +547,62 @@
     wadah.appendChild(iframe);
   }
 
+  /* ---------- Deretan layar di bagian atas ---------- */
+
+  function buatRak() {
+    if (!el.rak) return;
+    el.rak.innerHTML = proyek.map(function (p) {
+      var label = (p.nama || 'Kelompok ' + p.kelompok) + ', Kelompok ' + p.kelompok;
+      return '<a class="shelf__item" href="#' + p.id + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">' +
+        '<span class="shelf__screen"><img src="' + esc(layarPertama(p)) + '" alt="" loading="lazy" data-sembunyi></span></a>';
+    }).join('');
+  }
+
+  /* ---------- Penampil tangkapan layar ---------- */
+
+  var lihat = { p: null, ke: 0 };
+
+  function tampilkanLayar() {
+    var daftar = lihat.p.layar.length ? lihat.p.layar : lihat.p.fitur.map(function (f) {
+      return { gambar: f.gambar, keterangan: f.nama };
+    });
+    var n = daftar.length;
+    lihat.ke = (lihat.ke + n) % n;
+    var s = daftar[lihat.ke];
+    var wadah = el.penampilGambar.parentNode;
+    // Tangkapan layar yang sangat panjang ditampilkan lebar lalu bisa digulir.
+    el.penampilGambar.onload = function () {
+      wadah.classList.toggle('is-panjang', this.naturalHeight / this.naturalWidth > 2.4);
+    };
+    wadah.scrollTop = 0;
+    el.penampilGambar.src = s.gambar;
+    el.penampilGambar.alt = s.keterangan ? 'Tangkapan layar ' + s.keterangan : 'Tangkapan layar ' + (lihat.ke + 1);
+    el.penampilTeks.textContent = (lihat.p.nama ? lihat.p.nama + ': ' : '') + (s.keterangan || '');
+    el.penampilUrutan.textContent = (lihat.ke + 1) + ' dari ' + n;
+  }
+
+  function bukaLayar(id, ke) {
+    var p = cariProyek(id);
+    if (!p) return;
+    lihat = { p: p, ke: ke };
+    tampilkanLayar();
+    if (!el.penampil.open) {
+      if (typeof el.penampil.showModal === 'function') el.penampil.showModal();
+      else el.penampil.setAttribute('open', '');
+    }
+  }
+
+  function tutupLayar() {
+    if (typeof el.penampil.close === 'function') el.penampil.close();
+    else el.penampil.removeAttribute('open');
+  }
+
   /* ---------- Event ---------- */
 
   document.addEventListener('error', function (e) {
     var t = e.target;
     if (!t || t.tagName !== 'IMG') return;
-    if (t.hasAttribute('data-sembunyi')) { (t.closest('.team-photo') || t).remove(); return; }
+    if (t.hasAttribute('data-sembunyi')) { (t.closest('.team-photo, .card__logo') || t).remove(); return; }
     if (!t.hasAttribute('data-ph')) return;
     var wadahLogo = t.closest('.project__logo');
     if (wadahLogo && !TANDAI) { wadahLogo.remove(); return; }
@@ -572,6 +631,21 @@
   document.addEventListener('click', function (e) {
     var v = e.target.closest('[data-yt], [data-drive]');
     if (v) putarVideo(v);
+    var s = e.target.closest('[data-lihat]');
+    if (s) bukaLayar(s.getAttribute('data-lihat'), Number(s.getAttribute('data-ke')) || 0);
+  });
+
+  el.penampil.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-geser]');
+    if (g) { lihat.ke += Number(g.getAttribute('data-geser')); tampilkanLayar(); return; }
+    if (e.target.closest('[data-tutup-penampil]') || e.target === el.penampil) tutupLayar();
+  });
+  el.penampil.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      lihat.ke += e.key === 'ArrowLeft' ? -1 : 1;
+      tampilkanLayar();
+    }
   });
 
   el.dialog.addEventListener('click', function (e) {
@@ -591,6 +665,7 @@
     document.title = 'Showcase ' + (SITUS.judulKecil || 'Tugas Besar') + ' ' + SITUS.mataKuliah + ' ' + SITUS.kelas;
   }
 
+  buatRak();
   buatFilter();
   tampilkan();
   ikutiHash();
