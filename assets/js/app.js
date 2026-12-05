@@ -68,11 +68,20 @@
         gambar: teks(s.gambar) || dasar + kode + '_ss' + dua(i + 1) + '.webp'
       };
     });
+    // sampul: nomor tangkapan layar (misalnya 3 untuk Kxx_ss03) atau path gambar
+    // yang dipakai di kartu dan deretan layar bagian atas. Kosong berarti tangkapan layar pertama.
+    var sampul = '';
+    if (typeof p.sampul === 'number' && p.sampul > 0) {
+      sampul = layar[p.sampul - 1] ? layar[p.sampul - 1].gambar : dasar + kode + '_ss' + dua(p.sampul) + '.webp';
+    } else {
+      sampul = teks(p.sampul);
+    }
     return {
       kelompok: n,
       kode: kode,
       id: kode.toLowerCase(),
       dasar: dasar,
+      sampul: sampul,
       nama: teks(p.nama),
       tim: teks(p.tim),
       jenjang: jenjang,
@@ -140,6 +149,7 @@
   }
 
   function layarPertama(p) {
+    if (p.sampul) return p.sampul;
     if (p.layar.length) return p.layar[0].gambar;
     if (p.fitur.length) return p.fitur[0].gambar;
     return p.dasar + p.kode + '_ss01.webp';

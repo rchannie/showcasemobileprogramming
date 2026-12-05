@@ -19,6 +19,7 @@ Buka `data/proyek.js`.
 
 - `SITUS` berisi judul, nama kelas, prodi, dan dosen.
 - `PROYEK` berisi satu blok per kelompok: nama tim, nama aplikasi, jenjang, deskripsi singkat, `deskripsiLengkap` (beberapa paragraf), target pengguna, fitur, keterangan `tangkapanLayar`, anggota, teknologi, platform, dan `tautan`.
+- Kartu dan deretan layar di bagian atas memakai tangkapan layar pertama. Untuk memakai yang lain, isi `sampul` dengan nomornya, misalnya `sampul: 3` untuk `Kxx_ss03.webp`.
 - `jenjang` boleh lebih dari satu, misalnya `"SMA/SMK"`. Proyek tersebut muncul di filter SMA dan SMK.
 - `tautan` berisi `apk`, `github`, `video` (YouTube atau file Google Drive), dan `demo` (situs web atau Figma, labelnya diatur lewat `labelDemo`). Kalau PDF disimpan di luar repository, isi `slide`, `skpl`, atau `panduan` dengan tautannya.
 - Kolom yang belum ada boleh dibiarkan kosong.

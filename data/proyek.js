@@ -10,6 +10,8 @@
  *     Kxx_Slide.pdf, Kxx_SKPL.pdf, Kxx_PanduanPengguna.pdf
  *   Tombol Slide, SKPL, dan Panduan Pengguna otomatis muncul kalau file-nya ada.
  *   Kalau berkas disimpan di tempat lain, isi tautan.slide, tautan.skpl, atau tautan.panduan.
+ * - Kartu memakai tangkapan layar pertama sebagai sampul. Untuk memakai yang lain,
+ *   isi sampul dengan nomornya, misalnya sampul: 3 untuk Kxx_ss03.webp.
  * - Jenjang boleh lebih dari satu, tulis "SMA/SMK". Proyek akan muncul di kedua filter.
  * - Tautan APK, GitHub, video demo, dan demo (web atau Figma) ditulis di bagian "tautan".
  *   Video bisa berupa tautan YouTube atau tautan file Google Drive.
@@ -64,6 +66,8 @@ window.PROYEK = [
       "Pesan kesalahan dari kompilator",
       "Simulasi rute di peta Bandung"
     ],
+    // Gambar sampul di kartu: tangkapan layar ke-6 (peta), permintaan kelompok.
+    sampul: 6,
     anggota: [
       { nama: "Ananta Syawal Utama", peran: "Level Technical Designer, Writer" },
       { nama: "Dhendi Syafa Athallah Putra", peran: "Frontend Developer, Build and Release Engineer" },
@@ -388,6 +392,8 @@ window.PROYEK = [
       "Kuis jawaban benar",
       "Kuis jawaban salah dengan kartu terkait"
     ],
+    // Gambar sampul di kartu: tangkapan layar ke-3 (halaman utama).
+    sampul: 3,
     anggota: [
       { nama: "Aisyah", peran: "Desainer UI" },
       { nama: "Arya Rayi Ananta", peran: "Pengembang" },
