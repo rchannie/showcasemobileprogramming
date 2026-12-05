@@ -406,7 +406,7 @@ window.PROYEK = [
     tautan: {
       apk: "https://drive.google.com/file/d/1sgtkt0RN7Jz6qP94uBijBqQHgV_JFcL4/view",
       github: "https://github.com/auraakr/FlipCode",
-      video: "https://drive.google.com/file/d/1RNMWjti1QfjCLHvaL2KnJ0aoyTVPMzE3/view"
+      video: "https://youtu.be/j5A1Dy6cH50"
     }
   },
 
