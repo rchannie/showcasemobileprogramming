@@ -125,7 +125,7 @@ window.PROYEK = [
     tautan: {
       apk: "https://drive.google.com/file/d/14E-3xjL0iuaIZdT5gQDD0PPBKfFLzIf9/view",
       github: "https://github.com/Syifaal02/DebugMe",
-      video: "https://drive.google.com/file/d/1Vs8-cK_fMwVRY5LqAo2vS2yegHiHK9dy/view",
+      video: "https://youtu.be/y0TeYSGdDeQ",
       slide: "https://drive.google.com/file/d/1XE8jjmCwnIgdBQeEuJbaSbZfa0bFfGOX/view"
     }
   },
